@@ -1,0 +1,13 @@
+# Mot de passe Ansible Vault
+.vault_pass
+
+# Note Personnel
+note.md
+
+# Variable global
+inventory/group_vars/all/vault.yml
+inventory/group_vars/all/vars.yml
+
+# Conteneur
+inventory/host_vars/gitea.yml
+inventory/host_vars/yamtrack.yml

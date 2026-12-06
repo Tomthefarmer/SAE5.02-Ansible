@@ -1,0 +1,10 @@
+lxc_hostname: Deb-Yamtrack
+lxc_ip: IP
+lxc_user: USER
+lxc_vmid: ID
+lxc_node: NODE
+lxc_storage: STORAGE
+lxc_disk_size: DISK_SIZE
+lxc_cores: CORES
+lxc_memory: MEMORY
+lxc_description: "Yamtrack - déployé par Ansible"

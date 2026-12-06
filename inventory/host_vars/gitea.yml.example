@@ -1,0 +1,10 @@
+lxc_hostname: Deb-Gitea
+lxc_ip: IP
+lxc_user: USER
+lxc_vmid: ID
+lxc_node: NODE
+lxc_storage: STORAGE
+lxc_disk_size: DISK_SIZE
+lxc_cores: CORE
+lxc_memory: MEMORY
+lxc_description: "Gitea - déployé par Ansible"

@@ -1,0 +1,48 @@
+#SPDX-License-Identifier: MIT-0
+---
+# tasks file for roles/proxmox_lxc
+
+- name: Créer le conteneur LXC
+  community.proxmox.proxmox:
+    api_host: "{{ proxmox_api_host }}"
+    api_user: "{{ proxmox_api_user }}"
+    api_token_id: "{{ proxmox_api_token_id }}"
+    api_token_secret: "{{ proxmox_api_token_secret }}"
+    validate_certs: false
+    node: "{{ lxc_node }}"
+    vmid: "{{ lxc_vmid }}"
+    hostname: "{{ lxc_hostname }}"
+    ostemplate: "{{ lxc_template }}"
+    disk: "{{ lxc_storage }}:{{ lxc_disk_size }}"
+    cores: "{{ lxc_cores }}"
+    memory: "{{ lxc_memory }}"
+    password: "{{ lxc_root_password }}"
+    pubkey: "{{ lookup('file', ssh_pubkey_file) }}"
+    netif:
+      net0: "name=eth0,bridge={{ lxc_bridge }},ip={{ ansible_host }}/{{ lxc_netmask }},gw={{ lxc_gateway }}"
+    unprivileged: true
+    features:
+      - nesting=1 # Pour docker
+    description: "{{ lxc_description }}"
+    state: present
+  delegate_to: localhost
+
+- name: Démarrer le conteneur
+  community.proxmox.proxmox:
+    api_host: "{{ proxmox_api_host }}"
+    api_user: "{{ proxmox_api_user }}"
+    api_token_id: "{{ proxmox_api_token_id }}"
+    api_token_secret: "{{ proxmox_api_token_secret }}"
+    validate_certs: false
+    node: "{{ lxc_node }}"
+    vmid: "{{ lxc_vmid }}"
+    hostname: "{{ lxc_hostname }}"
+    state: started
+  delegate_to: localhost
+
+- name: Attendre que SSH réponde
+  ansible.builtin.wait_for:
+    host: "{{ ansible_host }}"
+    port: 22
+    timeout: 120
+  delegate_to: localhost

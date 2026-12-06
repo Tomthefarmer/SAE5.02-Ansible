@@ -1,0 +1,5 @@
+- name: Création des conteneurs LXC par services
+  hosts: services
+  gather_facts: false
+  roles:
+    - proxmox-lxc
