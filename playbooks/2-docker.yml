@@ -1,0 +1,5 @@
+- name: Installation de Docker et déploiement du service
+  hosts: services
+  gather_facts: true
+  roles:
+    - docker

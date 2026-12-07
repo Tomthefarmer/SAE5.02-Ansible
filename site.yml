@@ -1,0 +1,4 @@
+# Lancement avec ansible-playbook site.yml
+
+- import_playbook: playbooks/1-proxmox-lxc.yml
+- import_playbook: playbooks/2-docker.yml

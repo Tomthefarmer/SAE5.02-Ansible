@@ -1,2 +1,4 @@
 vault_proxmox_token_secret: "SECRET"
 vault_lxc_root_password: "PASSWORD"
+
+vault_yamtrack_secret: "SECRET"

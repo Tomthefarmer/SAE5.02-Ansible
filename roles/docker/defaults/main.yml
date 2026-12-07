@@ -1,0 +1,7 @@
+#SPDX-License-Identifier: MIT-0
+---
+# defaults file for roles/docker
+
+# Dossier du service sur la VM Ansible et dans le conteneur
+service_src: "{{ playbook_dir }}/../services/{{ inventory_hostname }}/"
+service_dest: "/opt/{{ inventory_hostname }}"
