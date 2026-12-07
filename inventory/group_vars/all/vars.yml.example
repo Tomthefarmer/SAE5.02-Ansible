@@ -9,3 +9,6 @@ lxc_gateway: IP_GATEWAY
 lxc_netmask: MASK
 lxc_root_password: "{{ vault_lxc_root_password }}"
 ssh_pubkey_file: "~/.ssh/id_ed25519.pub"
+
+ansible_user: "{{ lxc_user }}"
+ansible_host: "{{ lxc_ip }}"

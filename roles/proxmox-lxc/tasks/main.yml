@@ -19,7 +19,7 @@
     password: "{{ lxc_root_password }}"
     pubkey: "{{ lookup('file', ssh_pubkey_file) }}"
     netif:
-      net0: "name=eth0,bridge={{ lxc_bridge }},ip={{ ansible_host }}/{{ lxc_netmask }},gw={{ lxc_gateway }}"
+      net0: "name=eth0,bridge={{ lxc_bridge }},ip={{ lxc_ip }}/{{ lxc_netmask }},gw={{ lxc_gateway }}"
     unprivileged: true
     features:
       - nesting=1 # Pour docker
@@ -46,3 +46,17 @@
     port: 22
     timeout: 120
   delegate_to: localhost
+
+- name: Désactiver l'IPv6 dans le conteneur
+  ansible.builtin.copy:
+    dest: /etc/sysctl.d/99-disable-ipv6.conf
+    content: |
+      net.ipv6.conf.all.disable_ipv6 = 1
+      net.ipv6.conf.default.disable_ipv6 = 1
+      net.ipv6.conf.lo.disable_ipv6 = 1
+    mode: "0644"
+  register: ipv6_conf
+
+- name: Appliquer la configuration sysctl pour la désactivation de l'IPv6
+  ansible.builtin.command: sysctl -p /etc/sysctl.d/99-disable-ipv6.conf
+  when: ipv6_conf.changed
