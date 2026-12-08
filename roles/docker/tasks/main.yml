@@ -54,7 +54,7 @@
 - name: Générer le .env depuis le vault (si le service en a un)
   ansible.builtin.template:
     src: "{{ playbook_dir }}/../services/{{ inventory_hostname }}/.env.j2"
-    dest: "/opt/{{ inventory_hostname }}"
+    dest: "/opt/{{ inventory_hostname }}/.env"
     mode: "0600"
   when: ('{{ playbook_dir }}/../services/{{ inventory_hostname }}/' ~ '.env.j2') is file
 
