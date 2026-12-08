@@ -1,4 +1,10 @@
-vault_proxmox_token_secret: "SECRET"
+# Token proxmox pour l'API
+vault_proxmox_token_secret: "54251819-f446-4473-98b0-a8fbce19cfe7SECRET
+# Mot de passe root du conteneur LXC
 vault_lxc_root_password: "PASSWORD"
 
+# Token Arcane pour la connexion de l'agent Arcane au serveur Arcane
+vault_arcane_enrollment_token: "arc_etkn_aHR0cDovL2xvY2FsaG9zdDozNTUy.f2ee29b6d4b0a7de8358deac28bdb53f2f445e58a45e6d372cd72e632fdbfada"
+
+# Secret du conteneur Yamtrack
 vault_yamtrack_secret: "SECRET"

@@ -2,3 +2,4 @@
 
 - import_playbook: playbooks/1-proxmox-lxc.yml
 - import_playbook: playbooks/2-docker.yml
+- import_playbook: playbooks/3-arcane-agent.yml

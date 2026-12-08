@@ -1,0 +1,32 @@
+#SPDX-License-Identifier: MIT-0
+# tasks file for roles/arcane_agent
+
+---
+- name: Créer le dossier de l'agent Arcane
+  ansible.builtin.file:
+    path: /opt/arcane-agent
+    state: directory
+    mode: "0750"
+
+- name: Générer le docker-compose.yml de l'agent
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: /opt/arcane-agent/docker-compose.yml
+    mode: "0600"
+
+- name: Lancer l'agent Arcane
+  community.docker.docker_compose_v2:
+    project_src: /opt/arcane-agent
+    state: present
+
+- name: Vérifier l'état de l'agent
+  ansible.builtin.command: docker inspect --format '{{ "{{" }}.State.Health.Status{{ "}}" }}' arcane-agent
+  register: agent_health
+  until: agent_health.stdout == "healthy"
+  retries: 12
+  delay: 5
+  changed_when: false
+
+- name: Afficher l'état de l'agent
+  ansible.builtin.debug:
+    msg: "Agent Arcane sur {{ inventory_hostname }} : {{ agent_health.stdout }}"

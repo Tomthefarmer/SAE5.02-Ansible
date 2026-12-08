@@ -1,8 +1,10 @@
+# Proxmox
 proxmox_api_host: IP_PROXMOX
 proxmox_api_user: USER@pve
 proxmox_api_token_id: TOKEN_ID
 proxmox_api_token_secret: "{{ vault_proxmox_token_secret }}"
 
+# Configuration conteneur LXC
 lxc_template: "local:vztmpl/debian-13-standard_13.6-1_amd64.tar.zst"
 lxc_bridge: vmbr0
 lxc_gateway: IP_GATEWAY
@@ -10,5 +12,10 @@ lxc_netmask: MASK
 lxc_root_password: "{{ vault_lxc_root_password }}"
 ssh_pubkey_file: "~/.ssh/id_ed25519.pub"
 
+# Utilisateur du conteneur LXC
 ansible_user: "{{ lxc_user }}"
 ansible_host: "{{ lxc_ip }}"
+
+# Arcane
+arcane_manager_url: "http://IP:PORT"
+arcane_enrollment_token: "{{ vault_arcane_enrollment_token }}"

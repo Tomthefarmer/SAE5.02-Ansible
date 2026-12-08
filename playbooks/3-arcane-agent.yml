@@ -1,0 +1,5 @@
+- name: Installation de l'agent Arcane sur chaques hôtes
+  hosts: services
+  gather_facts: false
+  roles:
+    - arcane_agent
