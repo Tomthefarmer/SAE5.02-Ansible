@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Rapport de déploiement – 14/12/2026 à 11:29:07</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; background: #F5F3EE; color: #1F2328; margin: 0; padding: 40px; }
+  h1 { margin: 0 0 4px; font-size: 28px; text-align: center; }
+  .date { color: #6B6F76; margin-bottom: 28px; text-align: center; }
+  .summary { display: flex; gap: 16px; margin-bottom: 28px; justify-content: center; }
+  .tile { background: #fff; border: 1px solid #DDD8CE; border-radius: 12px; padding: 16px 24px; min-width: 150px; }
+  .tile .n { font-size: 34px; font-weight: 700; }
+  .tile.ok .n { color: #1E7F4F; }
+  .tile.ko .n { color: #B42318; }
+  table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #DDD8CE; }
+  th, td { padding: 12px 16px; text-align: left; border-bottom: 1px solid #EEE9DF; vertical-align: top; }
+  th { background: #1F2328; color: #F5F3EE; }
+  .badge { display: inline-block; padding: 3px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+  .badge.ok { background: #DCF2E6; color: #1E7F4F; }
+  .badge.ko { background: #FDE3E1; color: #B42318; }
+  .badge.skip { background: #FFF1D6; color: #8A5A00; }
+  .badge.none { background: #ECEAE5; color: #6B6F76; }
+  tr.err td { background: #FFF7F6; color: #B42318; font-family: monospace; font-size: 13px; }
+  .muted { color: #6B6F76; font-size: 13px; }
+  a { color: #C2410C; }
+</style>
+</head>
+<body>
+
+
+
+<h1>Rapport de déploiement</h1>
+<p class="date">Généré le 14/12/2026 à 11:29:07</p>
+
+<div class="summary">
+  <div class="tile"><div class="n">2</div>conteneurs</div>
+  <div class="tile ok"><div class="n">2</div>déployés sans erreur</div>
+  <div class="tile ko"><div class="n">0</div>en échec</div>
+</div>
+
+<table>
+  <tr>
+    <th>Conteneur</th>
+    <th>Nœud / VMID / IP</th>
+    <th>Rôle : Conteneur LXC</th>
+    <th>Rôle : Docker + service</th>
+    <th>Rôle : Agent Arcane</th>
+  </tr>
+            <tr>
+    <td>
+      <b>yamtrack</b>
+      <br><a href="http://192.168.1.151:8000">http://192.168.1.151:8000</a>    </td>
+    <td>p0 / 501<br><span class="muted">192.168.1.151</span></td>
+    <td><span class="badge ok">OK</span></td>
+    <td><span class="badge ok">OK</span></td>
+    <td><span class="badge ok">OK</span></td>
+  </tr>
+                          <tr>
+    <td>
+      <b>gitea</b>
+      <br><a href="http://192.168.1.152:3000">http://192.168.1.152:3000</a>    </td>
+    <td>p0 / 502<br><span class="muted">192.168.1.152</span></td>
+    <td><span class="badge ok">OK</span></td>
+    <td><span class="badge ok">OK</span></td>
+    <td><span class="badge ok">OK</span></td>
+  </tr>
+                </table>
+
+</body>
+</html>

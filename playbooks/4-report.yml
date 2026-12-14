@@ -1,0 +1,5 @@
+- name: Génération du rapport de déploiement
+  hosts: localhost
+  gather_facts: false
+  roles:
+    - report

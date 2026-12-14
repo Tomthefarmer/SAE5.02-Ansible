@@ -1,69 +1,107 @@
-#SPDX-License-Identifier: MIT-0
 ---
-# tasks file for roles/docker
+- name: Marquer l'étape comme ignorée si le LXC n'est pas prêt
+  ansible.builtin.set_fact:
+    step_docker:
+      status: "IGNORÉ"
+      msg: "Le conteneur LXC n'a pas été créé correctement"
+  when: (step_lxc.status | default('')) != 'OK'
 
-- name: Installer les prérequis
-  ansible.builtin.apt:
-    name:
-      - ca-certificates
-      - curl
-    state: present
-    update_cache: true
+- name: Passer au conteneur suivant
+  ansible.builtin.meta: end_host
+  when: (step_lxc.status | default('')) != 'OK'
 
-- name: Ajouter le dépôt officiel Docker
-  ansible.builtin.deb822_repository:
-    name: docker
-    types: deb
-    uris: https://download.docker.com/linux/debian
-    suites: "{{ ansible_facts['distribution_release'] }}"
-    components: stable
-    architectures: amd64
-    signed_by: https://download.docker.com/linux/debian/gpg
+- name: Installation de Docker et déploiement du service
+  block:
+    - name: Collecter les facts (distribution, version…)
+      ansible.builtin.setup:
 
-- name: Installer Docker et le plugin compose
-  ansible.builtin.apt:
-    name:
-        - docker-ce
-        - docker-ce-cli
-        - containerd.io
-        - docker-buildx-plugin
-        - docker-compose-plugin
-    state: present
-    update_cache: true
+    - name: Installer les prérequis
+      ansible.builtin.apt:
+        name:
+          - ca-certificates
+          - curl
+        state: present
+        update_cache: true
 
-- name: Démarrer Docker et l'activer au boot
-  ansible.builtin.service:
-    name: docker
-    state: started
-    enabled: true
+    - name: Ajouter le dépôt officiel Docker
+      ansible.builtin.deb822_repository:
+        name: docker
+        types: deb
+        uris: https://download.docker.com/linux/debian
+        suites: "{{ ansible_facts['distribution_release'] }}"
+        components: stable
+        architectures: amd64
+        signed_by: https://download.docker.com/linux/debian/gpg
 
-# ---------- Déploiement du service ----------
+    - name: Installer Docker et le plugin compose
+      ansible.builtin.apt:
+        name:
+            - docker-ce
+            - docker-ce-cli
+            - containerd.io
+            - docker-buildx-plugin
+            - docker-compose-plugin
+        state: present
+        update_cache: true
 
-- name: Créer le dossier du service
-  ansible.builtin.file:
-    path: "/opt/{{ inventory_hostname }}"
-    state: directory
-    mode: "0750"
+    - name: Démarrer Docker et l'activer au boot
+      ansible.builtin.service:
+        name: docker
+        state: started
+        enabled: true
 
-- name: Copier le docker-compose.yml
-  ansible.builtin.copy:
-    src: "{{ playbook_dir }}/../services/{{ inventory_hostname }}/docker-compose.yml"
-    dest: "/opt/{{ inventory_hostname }}"
-    mode: "0640"
+    # ---------- Déploiement du service ----------
 
-- name: Générer le .env depuis le vault (si le service en a un)
-  ansible.builtin.template:
-    src: "{{ playbook_dir }}/../services/{{ inventory_hostname }}/.env.j2"
-    dest: "/opt/{{ inventory_hostname }}/.env"
-    mode: "0600"
-  when: ('{{ playbook_dir }}/../services/{{ inventory_hostname }}/' ~ '.env.j2') is file
+    - name: Créer le dossier du service
+      ansible.builtin.file:
+        path: "/opt/{{ inventory_hostname }}"
+        state: directory
+        mode: "0750"
 
-- name: Lancer le service avec docker compose
-  community.docker.docker_compose_v2:
-    project_src: "/opt/{{ inventory_hostname }}"
-    state: present
-  register: compose_result
+    - name: Copier le docker-compose.yml
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/../services/{{ inventory_hostname }}/docker-compose.yml"
+        dest: "/opt/{{ inventory_hostname }}"
+        mode: "0640"
 
-- name: Afficher les conteneurs lancés
-  ansible.builtin.debug:
-    msg: "{{ compose_result.containers | map(attribute='Name') | list }}"
+    - name: Générer le .env depuis le vault (si le service en a un)
+      ansible.builtin.template:
+        src: "{{ playbook_dir }}/../services/{{ inventory_hostname }}/.env.j2"
+        dest: "/opt/{{ inventory_hostname }}/.env"
+        mode: "0600"
+      when: ('{{ playbook_dir }}/../services/{{ inventory_hostname }}/' ~ '.env.j2') is file
+
+    - name: Lancer le service avec docker compose
+      community.docker.docker_compose_v2:
+        project_src: "/opt/{{ inventory_hostname }}"
+        state: present
+      register: compose_result
+
+    - name: Afficher les conteneurs lancés
+      ansible.builtin.debug:
+        msg: "{{ compose_result.containers | map(attribute='Name') | list }}"
+
+    - name: Vérifier que le service répond (HTTP)
+      ansible.builtin.uri:
+        url: "http://{{ lxc_ip }}:{{ service_port }}"
+        status_code: [200, 301, 302]
+      register: http_check
+      until: http_check.status in [200, 301, 302]
+      retries: 12
+      delay: 5
+      delegate_to: localhost
+      when: service_port is defined
+
+    - name: Enregistrer le résultat (Docker)
+      ansible.builtin.set_fact:
+        step_docker:
+          status: "OK"
+          url: "{{ ('http://' ~ lxc_ip ~ ':' ~ service_port | string) if service_port is defined else '' }}"
+
+  rescue:
+    - name: Enregistrer l'échec (Docker)
+      ansible.builtin.set_fact:
+        step_docker:
+          status: "ÉCHEC"
+          task: "{{ ansible_failed_task.name }}"
+          msg: "{{ ansible_failed_result.msg | default('Erreur inconnue') }}"

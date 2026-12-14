@@ -1,0 +1,3 @@
+# Utilisateur du conteneur LXC
+ansible_user: "{{ lxc_user }}"
+ansible_host: "{{ lxc_ip }}"

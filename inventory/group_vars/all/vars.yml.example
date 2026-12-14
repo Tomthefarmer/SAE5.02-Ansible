@@ -12,10 +12,6 @@ lxc_netmask: MASK
 lxc_root_password: "{{ vault_lxc_root_password }}"
 ssh_pubkey_file: "~/.ssh/id_ed25519.pub"
 
-# Utilisateur du conteneur LXC
-ansible_user: "{{ lxc_user }}"
-ansible_host: "{{ lxc_ip }}"
-
 # Arcane
 arcane_manager_url: "http://IP:PORT"
 arcane_enrollment_token: "{{ vault_arcane_enrollment_token }}"

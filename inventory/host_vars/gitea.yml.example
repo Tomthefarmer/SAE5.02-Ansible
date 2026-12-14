@@ -8,3 +8,4 @@ lxc_disk_size: DISK_SIZE
 lxc_cores: CORE
 lxc_memory: MEMORY
 lxc_description: "Gitea - déployé par Ansible"
+service_port: PORT_SERVICE

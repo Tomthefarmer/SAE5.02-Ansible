@@ -1,0 +1,35 @@
+---
+- name: Lister les conteneurs dont une étape n'est pas OK
+  ansible.builtin.set_fact:
+    report_ko: "{{ report_ko | default([]) + [item] }}"
+  loop: "{{ groups['services'] }}"
+  when: >-
+    (hostvars[item].step_lxc | default({})).status | default('') != 'OK' or
+    (hostvars[item].step_docker | default({})).status | default('') != 'OK' or
+    (hostvars[item].step_arcane | default({})).status | default('') != 'OK'
+
+- name: Préparer la date et le nom du fichier
+  ansible.builtin.set_fact:
+    report_date: "{{ now(fmt='%d/%m/%Y à %H:%M:%S') }}"
+    report_file: "{{ playbook_dir }}/../reports/rapport_{{ now(fmt='%Y-%m-%d_%H-%M-%S') }}.html"
+
+- name: Créer le dossier des rapports
+  ansible.builtin.file:
+    path: "{{ report_dir }}"
+    state: directory
+    mode: "0755"
+
+- name: Générer le rapport HTML
+  ansible.builtin.template:
+    src: rapport.html.j2
+    dest: "{{ playbook_dir }}/../reports"
+    mode: "0644"
+
+- name: Afficher l'emplacement du rapport
+  ansible.builtin.debug:
+    msg: "Rapport généré : {{ report_file }}"
+
+- name: Signaler un déploiement incomplet
+  ansible.builtin.fail:
+    msg: "{{ report_ko | default([]) | length }} conteneur(s) en échec : {{ report_ko | default([]) | join(', ') }}. Voir {{ report_file }}"
+  when: report_ko | default([]) | length > 0

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Rapport de déploiement – {{ report_date }}</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; background: #F5F3EE; color: #1F2328; margin: 0; padding: 40px; }
+  h1 { margin: 0 0 4px; font-size: 28px; text-align: center; }
+  .date { color: #6B6F76; margin-bottom: 28px; text-align: center; }
+  .summary { display: flex; gap: 16px; margin-bottom: 28px; justify-content: center; }
+  .tile { background: #fff; border: 1px solid #DDD8CE; border-radius: 12px; padding: 16px 24px; min-width: 150px; }
+  .tile .n { font-size: 34px; font-weight: 700; }
+  .tile.ok .n { color: #1E7F4F; }
+  .tile.ko .n { color: #B42318; }
+  table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #DDD8CE; }
+  th, td { padding: 12px 16px; text-align: left; border-bottom: 1px solid #EEE9DF; vertical-align: top; }
+  th { background: #1F2328; color: #F5F3EE; }
+  .badge { display: inline-block; padding: 3px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+  .badge.ok { background: #DCF2E6; color: #1E7F4F; }
+  .badge.ko { background: #FDE3E1; color: #B42318; }
+  .badge.skip { background: #FFF1D6; color: #8A5A00; }
+  .badge.none { background: #ECEAE5; color: #6B6F76; }
+  tr.err td { background: #FFF7F6; color: #B42318; font-family: monospace; font-size: 13px; }
+  .muted { color: #6B6F76; font-size: 13px; }
+  a { color: #C2410C; }
+</style>
+</head>
+<body>
+
+{% macro badge(step) -%}
+{%- set s = step.status | default('NON EXÉCUTÉ') -%}
+<span class="badge {{ {'OK': 'ok', 'ÉCHEC': 'ko', 'IGNORÉ': 'skip'}[s] | default('none') }}">{{ s }}</span>
+{%- endmacro %}
+
+{% set total = groups['services'] | length %}
+{% set nb_ko = report_ko | default([]) | length %}
+
+<h1>Rapport de déploiement</h1>
+<p class="date">Généré le {{ report_date }}</p>
+
+<div class="summary">
+  <div class="tile"><div class="n">{{ total }}</div>conteneurs</div>
+  <div class="tile ok"><div class="n">{{ total - nb_ko }}</div>déployés sans erreur</div>
+  <div class="tile ko"><div class="n">{{ nb_ko }}</div>en échec</div>
+</div>
+
+<table>
+  <tr>
+    <th>Conteneur</th>
+    <th>Nœud / VMID / IP</th>
+    <th>Conteneur LXC</th>
+    <th>Docker + service</th>
+    <th>Agent Arcane</th>
+  </tr>
+  {% for h in groups['services'] %}
+  {% set hv = hostvars[h] %}
+  {% set s_lxc = hv.step_lxc | default({}) %}
+  {% set s_docker = hv.step_docker | default({}) %}
+  {% set s_arcane = hv.step_arcane | default({}) %}
+  <tr>
+    <td>
+      <b>{{ h }}</b>
+      {% if s_docker.url | default('') %}<br><a href="{{ s_docker.url }}">{{ s_docker.url }}</a>{% endif %}
+    </td>
+    <td>{{ hv.lxc_node | default('?') }} / {{ hv.lxc_vmid | default('?') }}<br><span class="muted">{{ hv.lxc_ip | default('') }}</span></td>
+    <td>{{ badge(s_lxc) }}</td>
+    <td>{{ badge(s_docker) }}</td>
+    <td>{{ badge(s_arcane) }}</td>
+  </tr>
+  {% for name, step in [('LXC', s_lxc), ('Docker / service', s_docker), ('Agent Arcane', s_arcane)] %}
+  {% if step.status | default('') in ['ÉCHEC', 'IGNORÉ'] %}
+  <tr class="err">
+    <td colspan="5">{{ name }}{% if step.task is defined %} · tâche « {{ step.task | e }} »{% endif %} : {{ step.msg | default('') | e }}</td>
+  </tr>
+  {% endif %}
+  {% endfor %}
+  {% endfor %}
+</table>
+
+</body>
+</html>

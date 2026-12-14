@@ -1,62 +1,74 @@
-#SPDX-License-Identifier: MIT-0
 ---
-# tasks file for roles/proxmox_lxc
+- name: Création et configuration du conteneur LXC
+  block:
+    - name: Créer le conteneur LXC
+      community.proxmox.proxmox:
+        api_host: "{{ proxmox_api_host }}"
+        api_user: "{{ proxmox_api_user }}"
+        api_token_id: "{{ proxmox_api_token_id }}"
+        api_token_secret: "{{ proxmox_api_token_secret }}"
+        validate_certs: false
+        node: "{{ lxc_node }}"
+        vmid: "{{ lxc_vmid }}"
+        hostname: "{{ lxc_hostname }}"
+        ostemplate: "{{ lxc_template }}"
+        disk: "{{ lxc_storage }}:{{ lxc_disk_size }}"
+        cores: "{{ lxc_cores }}"
+        memory: "{{ lxc_memory }}"
+        password: "{{ lxc_root_password }}"
+        pubkey: "{{ lookup('file', ssh_pubkey_file) }}"
+        netif:
+          net0: "name=eth0,bridge={{ lxc_bridge }},ip={{ lxc_ip }}/{{ lxc_netmask }},gw={{ lxc_gateway }}"
+        unprivileged: true
+        features:
+          - nesting=1 # Pour docker
+        description: "{{ lxc_description }}"
+        state: present
+      delegate_to: localhost
 
-- name: Créer le conteneur LXC
-  community.proxmox.proxmox:
-    api_host: "{{ proxmox_api_host }}"
-    api_user: "{{ proxmox_api_user }}"
-    api_token_id: "{{ proxmox_api_token_id }}"
-    api_token_secret: "{{ proxmox_api_token_secret }}"
-    validate_certs: false
-    node: "{{ lxc_node }}"
-    vmid: "{{ lxc_vmid }}"
-    hostname: "{{ lxc_hostname }}"
-    ostemplate: "{{ lxc_template }}"
-    disk: "{{ lxc_storage }}:{{ lxc_disk_size }}"
-    cores: "{{ lxc_cores }}"
-    memory: "{{ lxc_memory }}"
-    password: "{{ lxc_root_password }}"
-    pubkey: "{{ lookup('file', ssh_pubkey_file) }}"
-    netif:
-      net0: "name=eth0,bridge={{ lxc_bridge }},ip={{ lxc_ip }}/{{ lxc_netmask }},gw={{ lxc_gateway }}"
-    unprivileged: true
-    features:
-      - nesting=1 # Pour docker
-    description: "{{ lxc_description }}"
-    state: present
-  delegate_to: localhost
+    - name: Démarrer le conteneur
+      community.proxmox.proxmox:
+        api_host: "{{ proxmox_api_host }}"
+        api_user: "{{ proxmox_api_user }}"
+        api_token_id: "{{ proxmox_api_token_id }}"
+        api_token_secret: "{{ proxmox_api_token_secret }}"
+        validate_certs: false
+        node: "{{ lxc_node }}"
+        vmid: "{{ lxc_vmid }}"
+        hostname: "{{ lxc_hostname }}"
+        state: started
+      delegate_to: localhost
 
-- name: Démarrer le conteneur
-  community.proxmox.proxmox:
-    api_host: "{{ proxmox_api_host }}"
-    api_user: "{{ proxmox_api_user }}"
-    api_token_id: "{{ proxmox_api_token_id }}"
-    api_token_secret: "{{ proxmox_api_token_secret }}"
-    validate_certs: false
-    node: "{{ lxc_node }}"
-    vmid: "{{ lxc_vmid }}"
-    hostname: "{{ lxc_hostname }}"
-    state: started
-  delegate_to: localhost
+    - name: Attendre que SSH réponde
+      ansible.builtin.wait_for:
+        host: "{{ ansible_host }}"
+        port: 22
+        timeout: 120
+      delegate_to: localhost
 
-- name: Attendre que SSH réponde
-  ansible.builtin.wait_for:
-    host: "{{ ansible_host }}"
-    port: 22
-    timeout: 120
-  delegate_to: localhost
+    - name: Désactiver l'IPv6 dans le conteneur
+      ansible.builtin.copy:
+        dest: /etc/sysctl.d/99-disable-ipv6.conf
+        content: |
+          net.ipv6.conf.all.disable_ipv6 = 1
+          net.ipv6.conf.default.disable_ipv6 = 1
+          net.ipv6.conf.lo.disable_ipv6 = 1
+        mode: "0644"
+      register: ipv6_conf
 
-- name: Désactiver l'IPv6 dans le conteneur
-  ansible.builtin.copy:
-    dest: /etc/sysctl.d/99-disable-ipv6.conf
-    content: |
-      net.ipv6.conf.all.disable_ipv6 = 1
-      net.ipv6.conf.default.disable_ipv6 = 1
-      net.ipv6.conf.lo.disable_ipv6 = 1
-    mode: "0644"
-  register: ipv6_conf
+    - name: Appliquer la configuration sysctl pour la désactivation de l'IPv6
+      ansible.builtin.command: sysctl -p /etc/sysctl.d/99-disable-ipv6.conf
+      when: ipv6_conf.changed
 
-- name: Appliquer la configuration sysctl pour la désactivation de l'IPv6
-  ansible.builtin.command: sysctl -p /etc/sysctl.d/99-disable-ipv6.conf
-  when: ipv6_conf.changed
+    - name: Enregistrer le résultat (LXC)
+      ansible.builtin.set_fact:
+        step_lxc:
+          status: "OK"
+
+  rescue:
+    - name: Enregistrer l'échec (LXC)
+      ansible.builtin.set_fact:
+        step_lxc:
+          status: "ÉCHEC"
+          task: "{{ ansible_failed_task.name }}"
+          msg: "{{ ansible_failed_result.msg | default('Erreur inconnue') }}"

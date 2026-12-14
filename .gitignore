@@ -11,3 +11,8 @@ inventory/group_vars/all/vars.yml
 # Conteneur
 inventory/host_vars/gitea.yml
 inventory/host_vars/yamtrack.yml
+
+# Autre rapport
+reports/*
+!reports/rapport_erreur.html
+!reports/rapport_fonctionnel.html

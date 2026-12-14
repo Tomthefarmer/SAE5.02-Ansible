@@ -2,4 +2,4 @@
   hosts: services
   gather_facts: false
   roles:
-    - arcane_agent
+    - arcane-agent
