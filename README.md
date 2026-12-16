@@ -56,8 +56,7 @@ Le projet se lance avec `ansible-playbook site.yml` à la racine du projet, qui 
 * `report` : dernier rôle, qui génère un ***rapport*** des conteneurs LXC créés et indique, pour chaque conteneur, si une étape a échoué.
 
 ### Prérequis et dépendances
-* **VM Ansible** : machine virtuelle sous Debian 13, avec Ansible installé via pipx.
-* **VM Ansible** : machine virtuelle sous Debian 13, avec Ansible installé via pipx, et une clé SSH ed25519 dont sa clé publique (`~/.ssh/id_ed25519.pub`) est déposée dans chaque conteneur à sa création, ce qui permet à Ansible de s'y connecter sans mot de passe :
+* **VM Ansible** : machine virtuelle sous Debian 13, avec Ansible installé via pipx, et une clé SSH ed25519 dont la clé publique (`~/.ssh/id_ed25519.pub`) est déposée dans chaque conteneur à sa création, ce qui permet à Ansible de s'y connecter sans mot de passe :
 ```bash
 ssh-keygen -t ed25519
 ```

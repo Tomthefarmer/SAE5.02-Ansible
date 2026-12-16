@@ -1,4 +1,4 @@
-- name: Installation de l'agent Arcane sur chaques hôte
+- name: Installation de l'agent Arcane sur chaque hôte
   hosts: services
   gather_facts: false
   roles:

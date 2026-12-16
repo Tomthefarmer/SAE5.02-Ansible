@@ -1,38 +1,34 @@
-Role Name
-=========
+# Rôle `docker`
 
-A brief description of the role goes here.
+Installe Docker dans le conteneur LXC, puis déploie le service avec le fichier `docker-compose.yml` du service.
 
-Requirements
-------------
+## Prérequis
+- Collection `community.docker` version 3.6.0 ou plus (voir `requirements.yml`)
+- Le conteneur créé par le rôle `proxmox-lxc` (`step_lxc` à `OK`)
+- Un dossier `services/<hôte>/` contenant au moins un `docker-compose.yml` ; son nom doit être identique au nom de l'hôte dans `hosts.yml`
 
-Any pre-requisites that may not be covered by Ansible itself or the role should be mentioned here. For instance, if the role uses the EC2 module, it may be a good idea to mention in this section that the boto package is required.
+## Fonctionnement
+1. Si le conteneur LXC n'a pas été créé correctement, l'étape est marquée `IGNORÉ` et le conteneur est passé
+2. Collecte des facts (version de Debian)
+3. Ajout du dépôt officiel Docker et installation de Docker et du plugin compose
+4. Démarrage de Docker et activation au démarrage
+5. Copie du `docker-compose.yml` dans `/opt/<hôte>/`
+6. Génération du fichier `.env` à partir de `services/<hôte>/.env.j2`, s'il existe (secrets issus du vault)
+7. Lancement du service avec `docker compose`
+8. Vérification que le service répond en HTTP sur `service_port`, si la variable est définie
 
-Role Variables
---------------
+## Variables utilisées
 
-A description of the settable variables for this role should go here, including any variables that are in defaults/main.yml, vars/main.yml, and any variables that can/should be set via parameters to the role. Any variables that are read from other roles and/or the global scope (ie. hostvars, group vars, etc.) should be mentioned here as well.
+| Variable | Définie dans | Description |
+|---|---|---|
+| `lxc_ip` | `host_vars/<hôte>.yml` | Adresse du conteneur, pour la vérification HTTP |
+| `service_port` | `host_vars/<hôte>.yml` | Port HTTP du service (facultatif) |
+| `vault_*` | `group_vars/all/vault.yml` (chiffré) | Secrets utilisés dans les `.env.j2` |
 
-Dependencies
-------------
+## Résultat
+Le rôle enregistre la variable `step_docker`, lue par le rôle `arcane-agent` et par le rapport :
+- `status: OK`, avec l'URL du service ;
+- `status: ÉCHEC`, avec le nom de la tâche et le message d'erreur ;
+- `status: IGNORÉ` si le conteneur LXC n'était pas prêt.
 
-A list of other roles hosted on Galaxy should go here, plus any details in regards to parameters that may need to be set for other roles, or variables that are used from other roles.
-
-Example Playbook
-----------------
-
-Including an example of how to use your role (for instance, with variables passed in as parameters) is always nice for users too:
-
-    - hosts: servers
-      roles:
-         - { role: username.rolename, x: 42 }
-
-License
--------
-
-BSD
-
-Author Information
-------------------
-
-An optional section for the role authors to include contact information, or a website (HTML is not allowed).
+Les données des services sont stockées dans des volumes Docker nommés : elles sont conservées à chaque relance du projet.

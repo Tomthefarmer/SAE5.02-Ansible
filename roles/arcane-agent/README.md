@@ -1,38 +1,34 @@
-Role Name
-=========
+# Rôle `arcane-agent`
 
-A brief description of the role goes here.
+Installe l'agent Arcane dans chaque conteneur, pour le superviser depuis le serveur Arcane.
 
-Requirements
-------------
+## Prérequis
+- Collection `community.docker` (voir `requirements.yml`)
+- Docker installé par le rôle `docker` (`step_docker` à `OK`)
+- Un serveur Arcane en version 3.x et un jeton d'enrôlement partagé
 
-Any pre-requisites that may not be covered by Ansible itself or the role should be mentioned here. For instance, if the role uses the EC2 module, it may be a good idea to mention in this section that the boto package is required.
+## Fonctionnement
+1. Si Docker ou le service n'a pas été déployé correctement, l'étape est marquée `IGNORÉ` et le conteneur est passé
+2. Création du dossier `/opt/arcane-agent/`
+3. Génération du `docker-compose.yml` de l'agent à partir du template `templates/docker-compose.yml.j2` (droits `0600`, car il contient le jeton)
+4. Lancement de l'agent avec `docker compose`
+5. Attente de l'état `healthy` de l'agent (jusqu'à 1 minute)
 
-Role Variables
---------------
+L'agent se connecte lui-même au serveur Arcane : aucun port n'est ouvert sur le conteneur.
+Au premier démarrage, il échange le jeton d'enrôlement contre sa propre clé, conservée dans le volume `arcane-data`. Relancer le projet ne crée donc pas d'agent en double.
 
-A description of the settable variables for this role should go here, including any variables that are in defaults/main.yml, vars/main.yml, and any variables that can/should be set via parameters to the role. Any variables that are read from other roles and/or the global scope (ie. hostvars, group vars, etc.) should be mentioned here as well.
+## Variables utilisées
 
-Dependencies
-------------
+| Variable | Définie dans | Description |
+|---|---|---|
+| `arcane_manager_url` | `group_vars/all/vars.yml` | URL du serveur Arcane |
+| `arcane_enrollment_token` | `group_vars/all/vault.yml` (chiffré) | Jeton d'enrôlement partagé |
 
-A list of other roles hosted on Galaxy should go here, plus any details in regards to parameters that may need to be set for other roles, or variables that are used from other roles.
+## Résultat
+Le rôle enregistre la variable `step_arcane`, lue par le rapport :
+- `status: OK` si l'agent est en bonne santé ;
+- `status: ÉCHEC`, avec le nom de la tâche et le message d'erreur ;
+- `status: IGNORÉ` si Docker n'était pas prêt.
 
-Example Playbook
-----------------
-
-Including an example of how to use your role (for instance, with variables passed in as parameters) is always nice for users too:
-
-    - hosts: servers
-      roles:
-         - { role: username.rolename, x: 42 }
-
-License
--------
-
-BSD
-
-Author Information
-------------------
-
-An optional section for the role authors to include contact information, or a website (HTML is not allowed).
+## Limite
+L'état `healthy` indique que l'agent fonctionne dans le conteneur, mais pas qu'il est connecté au serveur. La connexion se vérifie dans l'interface Arcane.
