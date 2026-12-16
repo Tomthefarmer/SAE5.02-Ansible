@@ -23,6 +23,8 @@
         features:
           - nesting=1 # Pour docker
         description: "{{ lxc_description }}"
+        tags: "{{ lxc_tags_common | default([]) + lxc_tags | default([]) }}"
+        update: true
         state: present
       delegate_to: localhost
 

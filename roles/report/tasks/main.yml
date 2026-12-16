@@ -25,10 +25,6 @@
     dest: "{{ report_file }}"
     mode: "0644"
 
-- name: Afficher l'emplacement du rapport
-  ansible.builtin.debug:
-    msg: "Rapport généré : {{ report_file }}"
-
 - name: Signaler un déploiement incomplet
   ansible.builtin.fail:
     msg: "{{ report_ko | default([]) | length }} conteneur(s) en échec : {{ report_ko | default([]) | join(', ') }}. Voir {{ report_file }}"

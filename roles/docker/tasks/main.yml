@@ -87,8 +87,8 @@
         status_code: [200, 301, 302]
       register: http_check
       until: http_check.status in [200, 301, 302]
-      retries: 12
-      delay: 5
+      retries: 10
+      delay: 10
       delegate_to: localhost
       when: service_port is defined
 

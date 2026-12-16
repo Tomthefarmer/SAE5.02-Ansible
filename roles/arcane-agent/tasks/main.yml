@@ -34,13 +34,9 @@
       ansible.builtin.command: docker inspect --format '{{ "{{" }}.State.Health.Status{{ "}}" }}' arcane-agent
       register: agent_health
       until: agent_health.stdout == "healthy"
-      retries: 12
-      delay: 5
+      retries: 10
+      delay: 10
       changed_when: false
-
-    - name: Afficher l'état de l'agent
-      ansible.builtin.debug:
-        msg: "Agent Arcane sur {{ inventory_hostname }} : {{ agent_health.stdout }}"
 
     - name: Enregistrer le résultat (Arcane)
       ansible.builtin.set_fact:
