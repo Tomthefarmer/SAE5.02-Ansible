@@ -24,8 +24,6 @@
 ### Structure du dépôt
 ```text
 ├── 📁 docs                   # Documentation du projet
-│   ├── 📄 schema-reseau.drawio
-│   └── 📄 schema-reseau.png
 ├── 📁 inventory
 │   ├── 📁 group_vars         # Variables globales et par groupe
 │   ├── 📁 host_vars          # Variables par hôte
@@ -59,6 +57,10 @@ Le projet se lance avec `ansible-playbook site.yml` à la racine du projet, qui 
 
 ### Prérequis et dépendances
 * **VM Ansible** : machine virtuelle sous Debian 13, avec Ansible installé via pipx.
+* **VM Ansible** : machine virtuelle sous Debian 13, avec Ansible installé via pipx, et une clé SSH ed25519 dont sa clé publique (`~/.ssh/id_ed25519.pub`) est déposée dans chaque conteneur à sa création, ce qui permet à Ansible de s'y connecter sans mot de passe :
+```bash
+ssh-keygen -t ed25519
+```
 * **Proxmox** : création d'un utilisateur et d'un token API dédiés, avec les droits de création et de configuration des conteneurs, et téléchargement du template Debian sur le nœud (`debian-13-standard_13.6-1_amd64.tar.zst`).
 * **Serveur Arcane** : version 3.x installée et création d'un jeton d'enrôlement partagé.
 * **Configuration** :
@@ -99,7 +101,7 @@ all:
     services:
       hosts:
         service-1:
-        service-2
+        service-2:
         mon-service:
 ```
 

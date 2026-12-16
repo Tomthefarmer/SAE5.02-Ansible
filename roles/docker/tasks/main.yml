@@ -69,7 +69,7 @@
         src: "{{ playbook_dir }}/../services/{{ inventory_hostname }}/.env.j2"
         dest: "/opt/{{ inventory_hostname }}/.env"
         mode: "0600"
-      when: ('{{ playbook_dir }}/../services/{{ inventory_hostname }}/' ~ '.env.j2') is file
+      when: (playbook_dir ~ '/../services/' ~ inventory_hostname ~ '/.env.j2') is file
 
     - name: Lancer le service avec docker compose
       community.docker.docker_compose_v2:

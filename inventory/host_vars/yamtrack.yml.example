@@ -1,6 +1,6 @@
 lxc_hostname: Deb-Yamtrack
 lxc_ip: IP
-lxc_user: USER
+lxc_user: root
 lxc_vmid: ID
 lxc_node: NODE
 lxc_storage: STORAGE
