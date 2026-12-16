@@ -1,1 +1,2 @@
 ---
+report_dir: "{{ playbook_dir }}/../reports"

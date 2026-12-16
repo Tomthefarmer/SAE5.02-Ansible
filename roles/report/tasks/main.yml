@@ -11,7 +11,7 @@
 - name: Préparer la date et le nom du fichier
   ansible.builtin.set_fact:
     report_date: "{{ now(fmt='%d/%m/%Y à %H:%M:%S') }}"
-    report_file: "{{ playbook_dir }}/../reports/rapport_{{ now(fmt='%Y-%m-%d_%H-%M-%S') }}.html"
+    report_file: "{{ report_dir }}/rapport_{{ now(fmt='%Y-%m-%d_%H-%M-%S') }}.html"
 
 - name: Créer le dossier des rapports
   ansible.builtin.file:
@@ -22,7 +22,7 @@
 - name: Générer le rapport HTML
   ansible.builtin.template:
     src: rapport.html.j2
-    dest: "{{ playbook_dir }}/../reports"
+    dest: "{{ report_file }}"
     mode: "0644"
 
 - name: Afficher l'emplacement du rapport
